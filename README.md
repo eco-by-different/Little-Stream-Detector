@@ -5,13 +5,13 @@
 
 Little Stream Detector (LSD) is a lightweight, portable video stream analyzer for Windows.
 
-LSD performs native parsing of Matroska, WebM, MP4, M4V, MOV, and AVI containers together with native XviD, AVC/H.264, HEVC/H.265, VVC/H.266, AV1, AV2, VP8, and VP9 bitstream analysis. It provides frame-level QP/DRF statistics, quantizer distributions, GOP and frame-type analysis, bitrate profiles, stream metadata, and detailed diagnostic reports.
+LSD performs native parsing of Matroska, WebM, MP4, M4V, MOV, AVI, and IVF containers together with native XviD, AVC/H.264, HEVC/H.265, VVC/H.266, AV1, AV2, VP8, and VP9 bitstream analysis. It provides frame-level QP/DRF statistics, quantizer distributions, GOP and frame-type analysis, bitrate profiles, stream metadata, and detailed diagnostic reports.
 
 Version 3.0 adds direct comparison of a current encode against a saved reference. The application can display both bitrate profiles and compatible DRF/QP distributions in a shared view while preserving separate reports for the current file and the reference file.
 
 LSD does not use FFmpeg, FFprobe, MediaInfo, or other external multimedia tools. Video files are read and analyzed without decoding, modification, or transcoding.
 
-## Screenshot
+### Screenshot
 
 ![Little Stream Detector 3.0](lsd-gui.png)
 
@@ -121,6 +121,9 @@ The comparison view includes:
 - separate **Summary A** and **Summary B** report tabs
 
 ### What's New in 3.0
+- Added native IVF container support for AV1, AV2, VP8, and VP9.
+- Added AV1 profile and level presentation (for example `Main@L3.0`), converted from the configuration record's level index.
+- Added AV2 bit depth and 4:2:0 pixel format reporting from the sequence header, and renamed the packet-based rate to `Packet rate`.
 - Added a **Manual Preview** tab with independent blue Ref A and gold Ref B preview panes.
 - Added two independent abstract preview axes that are not driven by the source video's reported frame rate.
 - Added per-pane Play/Pause, reset, step controls, axis sliders, active-pane keyboard control, and full-pane selection.
@@ -169,6 +172,7 @@ The comparison view includes:
 - Native Matroska block and lacing processing
 - Native MP4/MOV sample-table processing using `stsc`, `stsz`, `stco/co64`, `stts`, `ctts`, and `stss`
 - Native AVI `idx1` and OpenDML `ix##` index processing
+- Native IVF indexing through the `DKIF` file header and 12-byte frame records
 - 64-bit file-offset and bounded-sample validation
 
 #### Video Analysis
@@ -176,10 +180,10 @@ The comparison view includes:
 - H.264/AVC analysis
 - H.265/HEVC analysis
 - H.266/VVC two-pass analysis for supported length-prefixed streams
-- AV1 analysis, including multi-tile frame headers
-- AV2 analysis with native two-pass OBU collection, frame-event resolution, and Base Q Index reporting
-- VP8 analysis in Matroska/WebM
-- VP9 analysis in Matroska/WebM and standard non-fragmented MP4/MOV
+- AV1 analysis, including multi-tile frame headers and profile/level reporting (for example `Main@L3.0`)
+- AV2 analysis in Matroska/WebM and IVF with native two-pass OBU collection, frame-event resolution, and Base Q Index reporting
+- VP8 analysis in Matroska/WebM and IVF
+- VP9 analysis in Matroska/WebM, IVF, and standard non-fragmented MP4/MOV
 - MPEG-4 Part 2/XviD analysis, including GMC/S-VOP handling
 - AVC configuration parsing from `avcC` and Annex B SPS/PPS discovery
 - HEVC configuration parsing from `hvcC`
@@ -235,7 +239,9 @@ The branch reuses the existing codec and audio analyzers after canonical samples
 - Encrypted CENC samples and auxiliary encryption structures such as senc, saiz, and saio are not supported.
 - Standalone media segments without an initialization moov box are not supported.
 - Incomplete files that are still being written and live network streams are not supported.
-- VP8 is supported only in Matroska/WebM. VP8 in MP4/MOV and AVI is intentionally not enabled.
+- VP8 is supported in Matroska/WebM and IVF. VP8 in MP4/MOV and AVI is intentionally not enabled.
+- AV2 chroma mapping is verified only for 4:2:0. Other chroma formats are reported as N/A for the pixel format.
+- AV2 profile and level are not yet shown; Profile / Level is reported as N/A for AV2.
 - VP9 in AVI is not supported.
 - AVI H.264/AVC support is intended for Annex B streams.
 - AVI files containing AAC or E-AC-3 audio are not currently supported.
